@@ -17,6 +17,7 @@ router
     upload.single("listing[image]"),
     validateListings,
     wrapAsync(listingController.newPost),
+  
   ); // newpost route
  
 router.get("/new", isLoggedIn, listingController.renderNewform); // newget route

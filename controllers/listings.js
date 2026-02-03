@@ -33,24 +33,33 @@ module.exports.index = async (req, res) => {
 module.exports.renderNewform=(req, res) => {
   res.render("listings/new.ejs");
 };
+module.exports.newPost = async (req, res) => {
+  const response = await geocodingClient
+    .forwardGeocode({
+      query: req.body.listing.location,
+      limit: 1,
+    })
+    .send();
 
-module.exports.newPost=async (req, res, next) => {
-  let response = await geocodingClient
-  .forwardGeocode({
-    query: req.body.listing.location,
-    limit: 1,
-  })
-  .send();
-    let url=req.file.path;
-    let filename=req.file.filename;
-    const newListing = new Listing(req.body.listing);
-    newListing.owner = req.user._id;
-    newListing.image={url,filename};
-    newListing.geometry=response.body.features[0].geometry;
-    let nlisting=await newListing.save();
-    console.log(nlisting);
-    req.flash("success", "New listing Created");
-    res.redirect("/listings");
+  const newListing = new Listing(req.body.listing);
+  newListing.owner = req.user._id;
+  newListing.geometry = response.body.features[0].geometry;
+
+
+    newListing.image = {
+      url: req.file.secure_url,//image URL
+      filename: req.file.public_id,// image filename
+      
+    };
+    console.log(req.file.path,"..",req.file.filename);
+  
+
+  await newListing.save();
+
+  console.log(newListing); // TEMP DEBUG
+
+  req.flash("success", "New listing Created");
+  res.redirect("/listings");
 };
 
 
@@ -70,8 +79,8 @@ module.exports.editPut=async (req, res) => {
     let { id } = req.params;
     let listing =await Listing.findByIdAndUpdate(id, { ...req.body.listing });
     if(typeof req.file!=="undefined"){
-    let url=req.file.path;
-    let filename=req.file.filename;
+    let url=req.file.secure_url;
+    let filename=req.file.public_id;
     listing.image={url,filename};
     await listing.save();
     }
