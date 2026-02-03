@@ -1,4 +1,4 @@
-if (process.env.NODE_EN != "production") {
+if (process.env.NODE_ENV != "production") {
   require("dotenv").config();
 }
 const express = require("express");
@@ -50,7 +50,7 @@ const store = MongoStore.create({
   touchAfter: 24 * 3600,
 });
 
-store.on("error", () => {
+store.on("error",function (err) {
   console.log("ERROR in MONGO SESSION STORE", err);
 });
 
@@ -61,7 +61,7 @@ const sessionOptions = {
   saveUninitialized: false,
   cookie: {
     expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
-    maxAge: 7 * 24 * 60 * 60 * 10000,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
     httpOnly: true,
   },
 };
@@ -100,6 +100,7 @@ app.use((err, req, res, next) => {
   let { statusCode = 500, message = "something went wrong" } = err;
   res.status(statusCode).render("error.ejs", { message });
 });
-app.listen(8080, () => {
-  console.log("server is listening to port 8080");
+const PORT = process.env.PORT || 8080;
+app.listen(PORT, () => {
+  console.log(`server is listening on port ${PORT}`);
 });
